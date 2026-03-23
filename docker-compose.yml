@@ -1,0 +1,10 @@
+services:
+  insurance-bot:
+    build: .
+    container_name: car_insurance_bot
+    restart: always
+    environment:
+      - TELEGRAM_BOT_TOKEN=${TELEGRAM_BOT_TOKEN}
+      - MINDEE_API_KEY=${MINDEE_API_KEY}
+      - PASSPORT_MODEL_ID=${PASSPORT_MODEL_ID}
+      - VID_MODEL_ID=${VID_MODEL_ID}
