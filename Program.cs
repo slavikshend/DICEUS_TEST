@@ -73,11 +73,28 @@ internal class Program
     {
         QuestPDF.Settings.License = LicenseType.Community;
         _botClient = new TelegramBotClient(token);
-        Console.WriteLine("Bot listening...");
 
         using CancellationTokenSource cts = new();
-        _botClient.StartReceiving(UpdateHandler, ErrorHandler, new ReceiverOptions { AllowedUpdates = [] }, cts.Token);
-        await Task.Delay(-1, cts.Token);
+        _botClient.StartReceiving(
+            updateHandler: UpdateHandler,
+            errorHandler: ErrorHandler,
+            receiverOptions: new ReceiverOptions
+            {
+                AllowedUpdates = Array.Empty<UpdateType>()
+            },
+            cancellationToken: cts.Token
+        );
+
+        Console.WriteLine("Bot is listening...");
+
+        var builder = WebApplication.CreateBuilder(args);
+        var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
+        builder.WebHost.UseUrls($"http://0.0.0.0:{port}");
+        var app = builder.Build();
+        app.MapGet("/", () => "Car Insurance Bot is running!");
+        app.MapGet("/health", () => Results.Ok());
+        Console.WriteLine($"Web server started on port {port}. Press Ctrl+C to stop.");
+        await app.RunAsync(cts.Token);
     }
 
     private static string SessionKey(long chatId) => $"session:{chatId}";
